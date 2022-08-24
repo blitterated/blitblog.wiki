@@ -43,6 +43,9 @@ __Response:__ Not true, you can put layouts in the layout directory
 __Statement:__ Looks like it's easy to create a theme for Hugo though.
 __Response:__ Maybe later
 
+__Question:__ What about webpack?
+__Answer:__ Looked into it. I can probably get what I need from Hugo for CSS and JS for now. May look into Vite later since the point of Hugo is performance builds.
+
 __Steps under consideration:__
 
 1. Create a hugo site
@@ -50,8 +53,16 @@ __Steps under consideration:__
 3. Bring in Bulma
 4. Hugo pipe for building bulma?
 
-__Question:__ What about webpack?
-__Answer:__ Looked into it. I can probably get what I need from Hugo for CSS and JS for now. May look into Vite later since the point of Hugo is performance builds.
+- At some point bring in Bulma
+  - If using Hugo pipes, where does Bulma live?
+    - Git sub-module?
+      - You have to manage a sub-module
+      - You get sub-module info stored with the main repo, but you have to pull down the sub-module either separately, or with a flag.
+    - `yarn` package?
+      - you now have a ton of javascript and node based dependencies that support yarn
+      - you now have a `node_modules` directory
+      - javascript creep
+  - How to build a custom CSS file with `dart-sass` and Hugo pipes?
 
 # Workflow
 
@@ -114,24 +125,97 @@ __List of steps:__
 - Add a boing ball logo for the hero partial
   - [Netlify tutorial](https://hugo-mini-course.netlify.app/sections/optimizing/images/)
 
+- Add Bulma as a git sub-module.
+
+- Configure Hugo pipes to build Bulma. This is done in `layouts/partials/head-section.html`.
+
+- Got the hero banner working in `head-section.html` like in `hero.html`.
+  - [Different ways to get an image as page resource in Hugo](https://www.markusantonwolf.com/blog/guide-for-different-ways-to-access-your-image-resources/)
+
+- create layouts for `single.html` and `list.html`
+
+- 
 
 TODO:
-
-- create layouts for `_default` and `blog`
-  - `baseof.html`
-  - `single.html`
-  - `list.html`
 
 - create an archetype for blog post front matter: `archetypes/blog.md`
 
 - add some blog posts to `content/blog/`
   - something separate for `blits`? Should it be `posts` or `articles` instead?
 
-- At some point bring in Bulma
-  - If using Hugo pipes, where does Bulma live?
-    - Git sub-module?
-    - `yarn` package
-  - How to build a custom CSS file with `dart-sass`?
+- Chose git sub-modules over npm/yarn for now. I want to deal with as little of the javascript ecosystem as possible.
+
+- Pull in Bulma and build with hugo pipes
+
+
+
+
+# Adding Bulma to Hugo as a git sub-module
+
+[Good introduction](https://pakstech.com/blog/hugo-sass/)
+
+1. Create a sub-module in the `assets/` directory.
+
+   ```sh
+   git submodule add https://github.com/jgthms/bulma.git
+   ```
+
+1. Add the following into `layouts/partials/head-section.html`
+
+   ```html
+   {{ $bulma := resources.Get "bulma/bulma.sass" | resources.ToCSS (dict "outputStyle" "compressed") | fingerprint }}
+   <link rel="stylesheet" href="{{ $bulma.Permalink }}">
+   ```
+
+
+# Git Sub-modules
+
+### Cloning the main repo and sub-modules separately
+
+1. Pull down the main repo
+
+   ```sh
+   git clone git@ghbb:blitterated/blitblog.git
+   ```
+
+1. Initialize and pull the sub-modules
+
+   * Separately
+
+      1. Initialize the sub-modules
+
+      ```sh
+      git submodule init
+      ```
+
+      1. Pull the sub-modules
+
+      ```sh
+      git submodule update
+      ```
+
+   * In one shot
+
+      ```sh
+      git submodule update --init
+      ```
+
+      Or if there's nested sub-modules
+
+      ```sh
+      git submodule update --init --recursive
+      ```
+
+
+### Cloning the main repo and sub-modules in one shot
+
+```sh
+git clone --recurse-submodules git@ghbb:blitterated/blitblog.git
+```
+
+
+
+
 
 
 # Docker/Hugo workflow pain points
@@ -169,7 +253,7 @@ TODO:
 - [Cloud Cannon - Getting Started with Hugo](https://cloudcannon.com/community/learn/hugo-tutorial/getting-started/)
 - [freeCodeCamp - How to Create Your First Hugo Blog: a Practical Guide](https://www.freecodecamp.org/news/your-first-hugo-blog-a-practical-guide/)
 
-## CloudCannon
+## CloudCannon Tutorial Notes
 
 [Hugo structure overview](https://cloudcannon.com/community/learn/hugo-tutorial/getting-started/)
 
