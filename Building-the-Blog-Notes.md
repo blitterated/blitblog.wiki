@@ -146,85 +146,6 @@ TODO:
 
 
 
-
-# Adding Bulma to Hugo as a git sub-module
-
-[Good introduction](https://pakstech.com/blog/hugo-sass/)
-
-1. Create a sub-module in the `assets/` directory.
-
-   ```sh
-   git submodule add https://github.com/jgthms/bulma.git
-   ```
-
-1. Add the following into `layouts/partials/head-section.html`
-
-   ```html
-   {{ $bulma := resources.Get "bulma/bulma.sass" | resources.ToCSS (dict "outputStyle" "compressed") | fingerprint }}
-   <link rel="stylesheet" href="{{ $bulma.Permalink }}">
-   ```
-
-
-# Git Sub-modules
-
-### Cloning the main repo and sub-modules separately
-
-1. Pull down the main repo
-
-   ```sh
-   git clone git@ghbb:blitterated/blitblog.git
-   ```
-
-1. Initialize and pull the sub-modules
-
-   * Separately
-
-      1. Initialize the sub-modules
-
-      ```sh
-      git submodule init
-      ```
-
-      1. Pull the sub-modules
-
-      ```sh
-      git submodule update
-      ```
-
-   * In one shot
-
-      ```sh
-      git submodule update --init
-      ```
-
-      Or if there's nested sub-modules
-
-      ```sh
-      git submodule update --init --recursive
-      ```
-
-
-### Cloning the main repo and sub-modules in one shot
-
-```sh
-git clone --recurse-submodules git@ghbb:blitterated/blitblog.git
-```
-
-
-### Issue with tree command
-
-`tree` allows you to ignore files and directories with the `-I` switch. But this is broken for sub directories. Since Bulma is in a sub-module that's in a subdirectory of `assets/`, I have to use the following work around.
-
-```sh
-tree -I "assets|resources"; tree -I bulma assets
-```
-
-Same issue, no answers:
-
-* [Exclude subdirectory pattern for the tree command not working](https://unix.stackexchange.com/questions/537321/exclude-subdirectory-pattern-for-the-tree-command-not-working?rq=1)
-* [Exclude sub-directories from tree output](https://unix.stackexchange.com/questions/412059/exclude-sub-directories-from-tree-output?noredirect=1&lq=1)
-* [How can a subdirectory such as docs/subdoc/ be excluded?](https://unix.stackexchange.com/questions/47805/how-do-we-specify-multiple-ignore-patterns-for-tree-command#comment740475_47806)
-
 # Docker/Hugo workflow pain points
 
 * Have to navigate to the right folder before starting the container
@@ -239,7 +160,7 @@ Same issue, no answers:
              hugoblog
   ```
 
- And then
+  And then
 
   ```sh
   hugo server -D --bind "0.0.0.0"
