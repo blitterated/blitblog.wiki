@@ -64,7 +64,21 @@ __Steps under consideration:__
 # Workflow
 
 - Start container
+
+  ```sh
+  docker run -it --rm --init \
+             -v "$(pwd)":/blog \
+             -w /blog  --name hugo \
+             -p 1313:1313 \
+             hugoblog
+  ```
+
 - Start server
+
+  ```sh
+  hugo server -D --bind "0.0.0.0"
+  ```
+
 - Edit files on host
 
 # Creating the blog
@@ -131,19 +145,27 @@ __List of steps:__
 
 - create layouts for `single.html` and `list.html`
 
-- 
-
-TODO:
-
-- create an archetype for blog post front matter: `archetypes/blog.md`
-
-- add some blog posts to `content/blog/`
-  - something separate for `blits`? Should it be `posts` or `articles` instead?
-
 - Chose git sub-modules over npm/yarn for now. I want to deal with as little of the javascript ecosystem as possible.
 
 - Pull in Bulma and build with hugo pipes
 
+- create an archetype for blog post front matter: `archetypes/blog.md`
+
+
+
+TODO:
+
+- Create Blog and Blit sections
+  - layouts too?
+
+- add some blog posts to `content/blog/`
+  - something separate for `blits`?
+
+- Term and Taxonomy pages in `_default` layout
+
+- cards for index page based on Taxonomies
+
+- Do leaf page bundles work for blog articles under the content/blog section folder?
 
 
 # Docker/Hugo workflow pain points
@@ -219,3 +241,113 @@ Example:
 - __static folder__ - where you put any assets that you don’t want to process (e.g., JS, CSS, images you’ve already optimized or don’t need to touch).
 - __Hugo Pipes__ - how Hugo does extra things during a site build, e.g. for processing SCSS, image and JavaScript optimization.
 
+
+## Other notes
+
+* Index page is made up of
+  * `layouts/_default/baseof.html`
+  * `layouts/index.html`
+  * `content/_index.md`: content and frontmatter
+* Main blog section listing page is made up of
+  * `layouts/blog/list.html` or fallback to `layouts/_default/list.html`
+  * `layouts/blog/_index.md` or fallback to `layouts/_default/_index.md`
+  * `content/blog/_index.md` or fallback to `content/_index.md`: content and frontmatter
+
+
+## Issues
+
+### Front matter in partials with hero banner
+
+Hero banner is kept in `assets/` to be used on multiple pages.
+
+The file name is specified `content/_index.md` for the home page.
+
+```text
+---
+title: Home
+image:
+   hero: audio-vaporwave-cathedrals.png
+   thumb:
+---
+```
+
+In `layouts/partials/head-section.html`, using a string to specify the filename works fine. Trying get the filename from frontmatter does not. It comes up as empty string.
+
+```text
+{{ $heroFileName := .Params.image.hero }}
+<meta name="heroFileName" value="{{ $heroFileName }}">
+<meta name="heroFileName2" value="{{ .Params.image.hero }}">
+{{/* $heroBanner := resources.Get ($heroFileName) */}}
+{{ $heroBanner := resources.Get "audio-vaporwave-cathedrals.png" }}
+```
+
+The `meta` tags wind up looking like this in the html source.
+
+```html
+<meta name="heroFileName" value="">
+<meta name="heroFileName2" value="">
+```
+
+But `layouts/index.html` will get a value and display it.
+
+```text
+.Params.image.hero: {{ .Params.image.hero }}
+```
+
+It displays this.
+
+```text
+.Params.image.hero: audio-vaporwave-cathedrals.png
+```
+
+If we enable the `$heroBanner := resources.Get ($heroFileName)` line, it will fail with an error.
+
+```text
+ failed to render pages: render of "home" failed: "/blog/layouts/_default/baseof.html:4:5": execute of template failed at <partial "head-section.html">: error calling partial: "/blog/layouts/partials/head-section.html:9:29": execute of template failed at <resources.Get>: error calling Get: dirs not supported resource types: &{0xc00057ef90 0xc000279e00}
+```
+
+It turns out you have to pass in the current context explicitly to the partial.
+
+Currently, `layouts/_default/baseof.html` loads the head partial like this:
+
+```html
+<head>
+  {{ partial "head-section.html" }}
+</head>
+```
+
+We can change that to pass in the context of the current page.
+
+```html
+<head>
+  {{ partial "head-section.html" . }}
+</head>
+```
+
+And then it will work without any errors.
+
+```html
+<meta name="heroFileName" value="audio-vaporwave-cathedrals.png">
+<meta name="heroFileName2" value="audio-vaporwave-cathedrals.png">
+```
+
+Good explanation [here](https://www.mikedane.com/static-site-generators/hugo/partial-templates/)
+
+> Accessing Front Matter in Partials
+>
+> In Hugo you can define variables for your content pages in the form or front matter. You can then access those front matter parameters inside layouts in the layout’s folder. But you can also access those front matter parameters in your partials.
+>
+> If you want to use front matter parameters or other variables in a partial you have to pass them into the partial. Basically you’re giving the partial information that it can use.
+>
+> In a hugo layout we can access the front matter page parameters using a dot (.) with Params after it. This dot represents the scope of all values associated with the given page. Params represents the front matter of the page. In order to access the front matter parameters in our partials we can simply pass in the scope of the page (represented by the dot) like this.
+>
+>     {{ include “partial-name.html” . }}
+>
+> Once we do that we can then access page parameters inside our partial. Taking the header partial used above we could add in certain elements. Like the title of the current blog post and the author.
+>
+>     <header>
+>            <h1>Mike's Travel Blog</h1>
+>            <h2> {{ .Title }} </h2>
+>            <hr>
+> 	  Written By : {{ .Params.author }}
+>     </header>
