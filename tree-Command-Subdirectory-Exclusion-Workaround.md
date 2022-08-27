@@ -1,7 +1,7 @@
 `tree` allows you to ignore files and directories with the `-I` switch. But this is broken for sub directories. Since Bulma is in a sub-module that's in a subdirectory of `assets/`, I have to use the following workaround.
 
 ```sh
-tree -I "assets|resources"; tree -I bulma assets
+tree -I "assets|resources|public"; tree -I bulma assets
 ```
 
 Same issue, no answers:
