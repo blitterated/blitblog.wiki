@@ -30,9 +30,6 @@ yes | pacman -S openssh ed neovim
 # Some Considerations
 
 - Design for Hackers
-- Hugo
-  - Bulma
-     - Get bare minimum layout up and running
 
 __Question:__ Do I need a layout with hugo to start?
 __Answer:__ Yes, but you need layout files, not a theme
@@ -80,6 +77,11 @@ __Steps under consideration:__
   ```
 
 - Edit files on host
+
+
+
+
+
 
 # Creating the blog
 
@@ -151,52 +153,193 @@ __List of steps:__
 
 - create an archetype for blog post front matter: `archetypes/blog.md`
 
+- create a blog section
+  - create `content/blog/` folder
+  - create `content/blog/_index.md` with no content and basic frontmatter
+
+    ```yaml
+    ---
+    title: Blog
+    image:
+       hero: audio-vaporwave-towers.png
+       thumb:
+    ---
+    ```
+
+- figure out `hugo` command for adding new articles.
+  - [hugo new](https://gohugo.io/commands/hugo_new/)
+  - run in root of project
+  - `hugo new blog/here-is-a-foo-bar-article-title.md`
+
+- add a couple articles and render
+
+- add dates to listing of articles
+  - requires a custom `layouts/blog/list.html` page
+
+- display article title and date from frontmatter on article page
+  - requires a custom `layouts/blog/single.html` page
+
+- display article title and date from frontmatter for pages listed on term page
+  - all categories
+  - all tags
+
+- Special Taxonomy page for /tags. Layout use links with tag style. Needed a Term page so that Hugo wouldn't default to using Taxonomy.
+
+- Added some content back to footer
+  - using some of entypo's svg icons
+
+- Added partial with "return to top of page" chevron link
+
+- Single page layout for blog section. Needed to display article meta-data: date, title, tags, category
 
 
 TODO:
 
-- Create Blog and Blit sections
-  - layouts too?
 
-- add some blog posts to `content/blog/`
-  - something separate for `blits`?
+- Create Blit section
 
-- Term and Taxonomy pages in `_default` layout
+- Add `<!--more-->` to articles for .Summary split.
+
+- Switch Bulma from git sub-module to npm package
+  - [What is the optimal way to implement Bulma?](https://discourse.gohugo.io/t/what-is-the-optimal-way-to-implement-bulma/17819/6)
 
 - cards for index page based on Taxonomies
 
+- fix burger menu in nav bar
+
+- fix issue with h1 - h6 not having a `margin-top`. They appear as captions under images and code fences rather than setting off a new section.
+
 - Do leaf page bundles work for blog articles under the content/blog section folder?
+
+- Search
+  * [lunrjs: Getting Started](https://lunrjs.com/guides/getting_started.html)
+  * [Add search to Hugo static sites with Lunr](https://victoria.dev/blog/add-search-to-hugo-static-sites-with-lunr/)
+  * [hugo: Search for your Hugo Website](https://gohugo.io/tools/search/)
+  * [npm: hugo-lunr](https://www.npmjs.com/package/hugo-lunr)
+  * [gist: grunt-hugo-lunrjs.md](https://gist.github.com/sebz/efddfc8fdcb6b480f567)
+
+- Handle hero banner better than `head-section.html` and `hero.html` partials.
+  - [Hero background image #1007](https://github.com/jgthms/bulma/issues/1007)
+  - [Bulma Hero image](https://codepen.io/leonidboykov/pen/Edvvpm)
+
+- Make sure all URLs in the footer have a page to land on.
+
+- Make the footer pretty.
+
+- Svbtle style kudos a la Dustin Curtis?
+  - [UX: Why this timed-hover "like button"?](https://ux.stackexchange.com/questions/25615/why-this-timed-hover-like-button)
+  - [GH: masukomi / kudos](https://github.com/masukomi/kudos)
+  - [Dustin Curtis: Unkudo](https://dcurt.is/unkudo)
+
+
+### Readdress from MiddleMan
+- head section partial
+  - Search Engine Optimization
+  - Facebook Open Graph
+  - Twitter
+  - humans.txt
+  - msapplication-Tile[Image|Color]
+- aside partial
+  - patreon
+  - mailchip
+  - atom/rss
+- all of the footer partial
+
+
+
+
+
+
+### Design and UI
+
+- Design for Hackers
+
+- Bulma and Hugo
+  - [netlify: Bulma CSS](https://hugo-mini-course.netlify.app/sections/styling/bulma/)
+  - [hugo: What is the optimal way to implement Bulma?](https://discourse.gohugo.io/t/what-is-the-optimal-way-to-implement-bulma/17819/4)
+
+- Bulma
+  - [Bulma Spacing](https://www.geeksforgeeks.org/bulma-spacing/)
+
+- Layout examples
+  - [Circuit Basics](https://www.circuitbasics.com/)
+  - [Geek Pub](https://www.thegeekpub.com/)
+
+- Term and Taxonomy pages in `_default` layout
+  - Tags can be keywords
+  - Categories should be a little higher level:
+    - Software
+    - Hardware
+    - Electronics
+    - Keyboards
+    - Retro
+    - Games
+    - Audio... Computer Art... something something creative software
+  - `taxonomy.html` is used to create pages listing the terms for each of the `[taxonomies]` defined in `config.toml`. By default it's just "categories" and "tags".
+  - `term.hmtl` is used to create pages listing the pages associated with each taxonomy term
+  - Categories will be listed at top in nav-bar
+  
+    ├── _default
+    │   ├── baseof.html     base wrapper for all site pages
+    │   ├── list.html       default page for listings
+    │   ├── single.html     default page for showing a page that is not a list
+    │   ├── taxonomy.html   used for listing taxonomies `[taxonomies]` defined in `config.toml` ("categories and "tags" by default)
+    │   └── term.html       used for listing the single pages associated with each taxonomy's terms
+    └── blog
+        ├── list.html       used for listing the single pages associated with the "blog" section
+        └── single.html     used for displaying a single page in the "blog" section
+
+
+
+
+
+# 3D spinning ball on canvas
+
+* [moul / amiga-ball](https://github.com/moul/amiga-ball)
+* [3D ball demo](https://moul.github.io/amiga-ball/3d-canvas/)
+* [Crystal Language spinning dodecahedron](https://crystal-lang.org/)
+
+
+
 
 
 # Docker/Hugo workflow pain points
 
 * Have to navigate to the right folder before starting the container
 
-* Have to always start with:
+* These two are taken care of with [hugo-dde](https://github.com/blitterated/hugo-dde)
 
-  ```sh
-  docker run -it --rm --init \
-             -v "$(pwd)":/blog \
-             -w /blog  --name hugo \
-             -p 1313:1313 \
-             hugoblog
-  ```
+  * Have to always start with:
 
-  And then
+    ```sh
+    docker run -it --rm --init \
+               -v "$(pwd)":/blog \
+               -w /blog  --name hugo \
+               -p 1313:1313 \
+               hugoblog
+    ```
 
-  ```sh
-  hugo server -D --bind "0.0.0.0"
-  ```
+    And then
 
-* Editing takes place in a local IDE or terminal session. If I need to run a hugo command, I need to:
+    ```sh
+    hugo server -D --bind "0.0.0.0"
+    ```
 
-  * Switch to the Docker terminal session
-  * `Ctrl-c` to stop the hugo server
-  * run the hugo command I need
-  * Start the hugo server again
-  * Switch back to my host terminal session
+    I should set up `hugo -server` with DDE image so I can have a terminal with `hugo -server` running as a background task. How to handle reloads when adding a new file? Just `kill` and let S6 restart it?
+
+  * Editing takes place in a local IDE or terminal session. If I need to run a hugo command, I need to:
+
+    * Switch to the Docker terminal session
+    * `Ctrl-c` to stop the hugo server
+    * run the hugo command I need
+    * Start the hugo server again
+    * Switch back to my host terminal session
 
 * While hugo's server states that it's `Watching for changes in /blog/{archetypes,assets,content,data,layouts,static}`, it doesn't detect changes if you create a folder that doesn't currently exist when the server was started. I've seen this with both `data/` and `assets/`.
+
+
+
+
 
 # Tutorials
 
@@ -351,3 +494,83 @@ Good explanation [here](https://www.mikedane.com/static-site-generators/hugo/par
 >            <hr>
 > 	  Written By : {{ .Params.author }}
 >     </header>
+
+### Hero banner issues with taxonomy pages
+
+After adding the first article with tags and a category, rendering the term pages failed.
+
+```text
+ERROR 2022/08/29 19:01:16 render of "term" failed: "/blog/layouts/_default/baseof.html:4:5": execute of template failed: template: _default/term.html:4:5: executing "_default/term.html" at <partial "head-section.html" .>: error calling partial: "/blog/layouts/partials/head-section.html:6:37": execute of template failed: template: partials/head-section.html:6:37: executing "partials/head-section.html" at <resources.Get>: error calling Get: dirs not supported resource types: &{0xc00099cba0 0xc000486000}
+ERROR 2022/08/29 19:01:16 render of "term" failed: "/blog/layouts/_default/baseof.html:4:5": execute of template failed: template: _default/term.html:4:5: executing "_default/term.html" at <partial "head-section.html" .>: error calling partial: "/blog/layouts/partials/head-section.html:6:37": execute of template failed: template: partials/head-section.html:6:37: executing "partials/head-section.html" at <resources.Get>: error calling Get: dirs not supported resource types: &{0xc00099cea0 0xc0008b8640}
+ERROR 2022/08/29 19:01:16 render of "term" failed: "/blog/layouts/_default/baseof.html:4:5": execute of template failed: template: _default/term.html:4:5: executing "_default/term.html" at <partial "head-section.html" .>: error calling partial: "/blog/layouts/partials/head-section.html:6:37": execute of template failed: template: partials/head-section.html:6:37: executing "partials/head-section.html" at <resources.Get>: error calling Get: dirs not supported resource types: &{0xc00099d1a0 0xc000266c80}
+ERROR 2022/08/29 19:01:16 render of "section" failed: "/blog/layouts/_default/list.html:5:20": execute of template failed: template: _default/list.html:5:20: executing "main" at <.URL>: can't evaluate field URL in type page.Page
+Error: Error building site: failed to render pages: render of "term" failed: "/blog/layouts/_default/baseof.html:4:5": execute of template failed: template: _default/term.html:4:5: executing "_default/term.html" at <partial "head-section.html" .>: error calling partial: "/blog/layouts/partials/head-section.html:6:37": execute of template failed: template: partials/head-section.html:6:37: executing "partials/head-section.html" at <resources.Get>: error calling Get: dirs not supported resource types: &{0xc0006334d0 0xc0001e6640}
+Built in 1384 ms
+```
+
+This is because there is no frontmatter with the necessary field for rendering a hero banner.
+
+```yaml
+image:
+   hero: audio-vaporwave-fence.png
+```
+
+The `layouts/_default/baseof.html` passes the context for the current page being rendered into `layouts/partials/head-section.html`. This context normally includes the frontmatter that has the hero banner filename.
+
+```text
+{{ partial "head-section.html" . }}
+```
+
+`layouts/partials/head-section.html` then renders the style tag for the hero banner.
+
+```text
+{{ $heroBanner := resources.Get (.Params.image.hero) }}
+<style>
+.hero {
+  background: url({{ $heroBanner.RelPermalink }}) center/cover
+}
+</style>
+```
+
+Without the frontmatter, `.Params.image.hero` is `nil`. When `resources.Get` is called with a `nil` parameter, you get `<resources.Get>: error calling Get: dirs not supported resource types`, which is the root error for all the errors above.
+
+There isn't a way to add default frontmatter to taxonomy terms. Instead you have to create a custom term page for each term in each taxonomy. This is explained [here](https://gohugo.io/templates/taxonomy-templates/#displaying-custom-metadata-in-taxonomy-terms-templates) and [here](https://gohugo.io/content-management/taxonomies/#add-custom-metadata-to-a-taxonomy-or-term).
+
+The workaround is to provide a [default](https://gohugo.io/functions/default/) hero banner filename.
+
+```text
+{{ $heroBannerFileName := .Params.image.hero | default "audio-vaporwave-towers.png" }}
+{{ $heroBanner := resources.Get $heroBannerFileName }}
+<style>
+.hero {
+  background: url({{ $heroBanner.RelPermalink }}) center/cover
+}
+</style>
+```
+
+### Markdown content pages not being rendered properly
+
+The content on the first article was basically flat text. No styles where being applied based on Markdown headings or line breaks.
+  
+I'm using Bulma, and it turns out this is a known issue.
+
+* [Not rendering Markdown](https://discourse.gohugo.io/t/not-rendering-markdown/21983)
+* [Bulma doesn't work well with Markdown](https://github.com/jgthms/bulma/issues/1603)
+* [Bulma | Content](https://bulma.io/documentation/elements/content/)
+
+Basically, Hugo doesn't know or care about Bulma or the style classes it uses. However, Bulma provides a quick workaround with a single `div` style called `content`.
+
+The workaround is to change the `block "main" .` code in `layouts\_default\baseof.html` from this:
+
+```text
+{{ block "main" .}}{{ end }}
+```
+
+to this:
+
+```text
+<div class="content">
+  {{ block "main" .}}{{ end }}
+</div>
+```
+
